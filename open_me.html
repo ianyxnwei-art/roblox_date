@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Date?</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #ffe6f2;
+      font-family: 'Dancing Script', cursive;
+      font-weight: bold;
+      font-style: italic;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      transition: background-color 0.5s ease;
+    }
+
+    /* Entrance Envelope Screen */
+    #envelope-screen {
+      text-align: center;
+      z-index: 20;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope-icon {
+      font-size: 6rem;
+      animation: pulse 1.5s infinite ease-in-out;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+
+    .envelope-icon:hover {
+      transform: scale(1.15);
+    }
+
+    .envelope-text {
+      font-size: 2rem;
+      color: #ff3399;
+      margin-top: 10px;
+      font-family: 'Dancing Script', cursive;
+      font-weight: bold;
+      font-style: italic;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Main Container */
+    #container {
+      text-align: center;
+      z-index: 10;
+      display: none;
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: #ff3399;
+      margin-bottom: 30px;
+    }
+
+    .btn-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: 'Dancing Script', cursive;
+      font-weight: bold;
+      font-style: italic;
+      font-size: 1.8rem;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    #yes-btn {
+      background-color: #ff66b2;
+      color: white;
+    }
+
+    #no-btn {
+      background-color: #ffffff;
+      color: #ff3399;
+    }
+
+    /* Dark Screen Text Styles */
+    .fine-title {
+      color: white;
+      font-size: 4rem;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      font-style: normal;
+      cursor: pointer;
+      margin: 0;
+      user-select: none;
+    }
+
+    .sub-text {
+      color: #ff6699;
+      font-size: 1.8rem;
+      font-family: Arial, sans-serif;
+      font-weight: normal;
+      font-style: normal;
+      cursor: pointer;
+      margin-top: 20px;
+      user-select: none;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Falling Animations */
+    .falling-item {
+      position: absolute;
+      top: -50px;
+      font-size: 2rem;
+      user-select: none;
+      animation: fall linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Music Element -->
+  <audio id="bg-music" src="your_song.mp3" loop></audio>
+
+  <!-- Entrance Envelope Screen -->
+  <div id="envelope-screen" onclick="openLetter()">
+    <div class="envelope-icon">💌</div>
+    <div id="envelope-label" class="envelope-text">Click to open...</div>
+  </div>
+
+  <!-- Main Proposal Content -->
+  <div id="container">
+    <h1 id="question">Wanna have a roblox date with me?🥺🎮</h1>
+    <div class="btn-container">
+      <button id="yes-btn" onclick="playBeep(); handleYes();">YESS!!😝</button>
+      <button id="no-btn" onclick="playBeep(); handleNo();">No thanks😔</button>
+    </div>
+  </div>
+
+  <script>
+    let noCount = 0;
+    let ribbonInterval = null;
+    let heartInterval = null;
+
+    // Triggered when user clicks the 💌 envelope
+    function openLetter() {
+      const bgMusic = document.getElementById('bg-music');
+      if (bgMusic) {
+        bgMusic.play().catch(e => console.log("Audio play deferred:", e));
+      }
+
+      playBeep();
+
+      document.getElementById('envelope-screen').style.display = 'none';
+      document.getElementById('container').style.display = 'block';
+
+      startRibbonRain();
+    }
+
+    // High-pitched beep sound
+    function playBeep() {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+      
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.15);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
+
+    // Ribbon Rain Generator
+    function startRibbonRain() {
+      ribbonInterval = setInterval(() => {
+        const ribbon = document.createElement('div');
+        ribbon.classList.add('falling-item', 'ribbon-emoji');
+        ribbon.innerText = '🎀';
+        ribbon.style.left = Math.random() * 100 + 'vw';
+        ribbon.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        document.body.appendChild(ribbon);
+
+        setTimeout(() => {
+          ribbon.remove();
+        }, 4000);
+      }, 150);
+    }
+
+    function handleNo() {
+      noCount++;
+      const question = document.getElementById('question');
+
+      if (noCount === 1) {
+        question.innerText = "Really?🥺";
+        clearInterval(ribbonInterval);
+      } else if (noCount === 2) {
+        question.innerText = "Are you pretty sureee🥺🩷??";
+        const ribbons = document.querySelectorAll('.ribbon-emoji');
+        ribbons.forEach(r => r.remove());
+      } else if (noCount >= 3) {
+        // Stop music and clear active falling items
+        const bgMusic = document.getElementById('bg-music');
+        if (bgMusic) {
+          bgMusic.pause();
+          bgMusic.currentTime = 0;
+        }
+
+        document.body.style.backgroundColor = 'black';
+        
+        // Render FINE!! text
+        document.getElementById('container').innerHTML = '<h1 id="fine-text" class="fine-title" onclick="showDontTextMe()">FINE!!</h1>';
+      }
+    }
+
+    function showDontTextMe() {
+      playBeep();
+      const container = document.getElementById('container');
+      
+      // Ensure "Dont text me anymore🥺💔" isn't appended twice
+      if (!document.getElementById('dont-text-me')) {
+        const subText = document.createElement('div');
+        subText.id = 'dont-text-me';
+        subText.className = 'sub-text';
+        subText.innerText = "Dont text me anymore🥺💔";
+        subText.onclick = resetToPlayAgain;
+        container.appendChild(subText);
+      }
+    }
+
+    function resetToPlayAgain() {
+      playBeep();
+      
+      // Reset background back to pink
+      document.body.style.backgroundColor = '#ffe6f2';
+
+      // Reset state variables
+      noCount = 0;
+      clearInterval(ribbonInterval);
+      clearInterval(heartInterval);
+
+      // Restore container content back to original question layout
+      document.getElementById('container').innerHTML = `
+        <h1 id="question">Wanna have a roblox date with me?🥺🎮</h1>
+        <div class="btn-container">
+          <button id="yes-btn" onclick="playBeep(); handleYes();">YESS!!😝</button>
+          <button id="no-btn" onclick="playBeep(); handleNo();">No thanks😔</button>
+        </div>
+      `;
+
+      // Hide main container and reveal envelope screen with "Play again?🌷" text
+      document.getElementById('container').style.display = 'none';
+      document.getElementById('envelope-label').innerText = 'Play again?🌷';
+      document.getElementById('envelope-screen').style.display = 'flex';
+    }
+
+    function handleYes() {
+      clearInterval(ribbonInterval);
+      const ribbons = document.querySelectorAll('.ribbon-emoji');
+      ribbons.forEach(r => r.remove());
+
+      document.getElementById('container').innerHTML = '<h1 style="color: #ff0066; font-size: 4rem;">It\'s tonight then💐</h1>';
+      
+      heartInterval = setInterval(() => {
+        const heart = document.createElement('div');
+        heart.classList.add('falling-item');
+        heart.innerText = '💗';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+          heart.remove();
+        }, 4000);
+      }, 80);
+    }
+  </script>
+
+</body>
+</html>
